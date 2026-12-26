@@ -1020,11 +1020,6 @@ export default function Home() {
                 </div>
 
                 <h3 className="font-bold text-slate-900 dark:text-slate-100 text-base mb-2">{cert.name}</h3>
-                {cert.credentialId && (
-                  <div className="text-xs font-mono text-slate-500 dark:text-slate-400 mb-3">
-                    ID: <span className="text-cyan-600 dark:text-cyan-300 font-bold">{cert.credentialId}</span>
-                  </div>
-                )}
 
                 <div className="flex flex-wrap gap-1.5 my-4">
                   {cert.skills.map((s, sIdx) => (
