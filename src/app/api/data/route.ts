@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
       getProjects(lang),
       getFeedPosts(lang),
       getCertifications(),
-      getCvUrl(),
+      getCvUrl(lang),
     ]);
 
     const isNotionConnected = Boolean(

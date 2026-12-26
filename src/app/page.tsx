@@ -304,7 +304,7 @@ export default function Home() {
 
             {/* Dynamic CV Button (Notion / Local fallback via /api/cv) */}
             <a
-              href="/api/cv"
+              href={`/api/cv?lang=${lang}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-medium text-xs shadow-md shadow-cyan-500/20 transition-all hover:scale-[1.02] whitespace-nowrap"
@@ -371,7 +371,7 @@ export default function Home() {
             </a>
             {/* Dynamic CV link to Notion */}
             <a
-              href="/api/cv"
+              href={`/api/cv?lang=${lang}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 font-semibold text-sm transition-all hover:scale-[1.02] shadow-sm"
@@ -1088,7 +1088,7 @@ export default function Home() {
             </a>
             <span>•</span>
             <a
-              href="/api/cv"
+              href={`/api/cv?lang=${lang}`}
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"

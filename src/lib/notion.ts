@@ -69,6 +69,7 @@ interface NotionPage {
     Cover_Image?: NotionPropertyFiles;
     Cover?: NotionPropertyFiles;
     CV_File?: NotionPropertyFiles;
+    CV_File_EN?: NotionPropertyFiles;
     Files?: NotionPropertyFiles;
     Date?: NotionPropertyDate;
     IssuedDate?: NotionPropertyRichText;
@@ -86,15 +87,17 @@ interface NotionPage {
 }
 
 /**
- * Obtiene la URL del CV más reciente subido en Notion.
- * Si no está configurado, retorna la ruta local de fallback.
+ * Obtiene la URL del CV más reciente subido en Notion según idioma (es | en).
+ * Si no está configurado, retorna la ruta local de fallback correspondiente.
  */
-export async function getCvUrl(): Promise<string> {
+export async function getCvUrl(lang: "es" | "en" = "es"): Promise<string> {
+  const fallbackUrl =
+    lang === "en" ? "/Erickson_Otano_CV_EN.pdf" : PORTFOLIO_DATA.personal.cvUrl;
   const notionToken = process.env.NOTION_TOKEN;
   const databaseId = process.env.NOTION_CV_DATABASE_ID || process.env.NOTION_DATABASE_ID;
 
   if (!notionToken || !databaseId) {
-    return PORTFOLIO_DATA.personal.cvUrl;
+    return fallbackUrl;
   }
 
   try {
@@ -109,17 +112,20 @@ export async function getCvUrl(): Promise<string> {
     });
 
     if (!response.ok) {
-      return PORTFOLIO_DATA.personal.cvUrl;
+      return fallbackUrl;
     }
 
     const data = (await response.json()) as { results?: NotionPage[] };
     if (!data.results || data.results.length === 0) {
-      return PORTFOLIO_DATA.personal.cvUrl;
+      return fallbackUrl;
     }
 
-    // Buscar una página que contenga un archivo PDF adjunto
+    // Buscar una página que contenga un archivo PDF adjunto para el idioma solicitado
     for (const page of data.results) {
-      const fileProp = page.properties.CV_File || page.properties.Files;
+      const fileProp =
+        lang === "en"
+          ? page.properties.CV_File_EN
+          : page.properties.CV_File || page.properties.Files;
       if (fileProp?.files && fileProp.files.length > 0) {
         const fileObj = fileProp.files[0];
         const directUrl = fileObj.file?.url || fileObj.external?.url;
@@ -129,10 +135,10 @@ export async function getCvUrl(): Promise<string> {
       }
     }
 
-    return PORTFOLIO_DATA.personal.cvUrl;
+    return fallbackUrl;
   } catch (error) {
     console.warn("Error al resolver CV en Notion:", error);
-    return PORTFOLIO_DATA.personal.cvUrl;
+    return fallbackUrl;
   }
 }
 

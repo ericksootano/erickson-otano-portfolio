@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCvUrl } from "@/lib/notion";
 
 export async function GET(request: NextRequest) {
-  const cvUrl = await getCvUrl();
+  const { searchParams } = new URL(request.url);
+  const lang = searchParams.get("lang") === "en" ? "en" : "es";
+  const cvUrl = await getCvUrl(lang);
 
   if (cvUrl.startsWith("http://") || cvUrl.startsWith("https://")) {
     return NextResponse.redirect(cvUrl);
