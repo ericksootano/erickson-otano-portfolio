@@ -19,6 +19,7 @@ import {
   BookOpen,
   Target,
   Clock,
+  ChevronDown,
 } from "lucide-react";
 
 import {
@@ -34,6 +35,7 @@ import {
   Certification,
 } from "@/data/portfolioData";
 
+import DiagramViewer from "@/components/DiagramViewer";
 import {
   DatabricksIcon,
   DeltaLakeIcon,
@@ -136,6 +138,7 @@ export default function Home() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [selectedFeedType, setSelectedFeedType] = useState<string>("all");
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [openCases, setOpenCases] = useState<Record<string, boolean>>({});
 
   // Sync theme with document element
   useEffect(() => {
@@ -160,7 +163,41 @@ export default function Home() {
   const [isNotionSync, setIsNotionSync] = useState<boolean>(false);
 
   // Dynamic live sync with Notion CMS
+  const [langInitialized, setLangInitialized] = useState(false);
+
+  // Detect initial language: ?lang=en|es -> localStorage -> navigator.language
   useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const urlLang = params.get("lang")?.toLowerCase();
+      if (urlLang === "en" || urlLang === "es") {
+        setLang(urlLang);
+        setLangInitialized(true);
+        return;
+      }
+      const savedLang = window.localStorage.getItem("portfolio_lang");
+      if (savedLang === "en" || savedLang === "es") {
+        setLang(savedLang);
+        setLangInitialized(true);
+        return;
+      }
+      const browserLang = (navigator.language || "en").toLowerCase();
+      setLang(browserLang.startsWith("es") ? "es" : "en");
+    } catch {
+      // keep default state if browser APIs are unavailable
+    } finally {
+      setLangInitialized(true);
+    }
+  }, []);
+
+  // Sync <html lang> and document.title with active language
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = PORTFOLIO_I18N[lang].meta.title;
+  }, [lang]);
+
+  useEffect(() => {
+    if (!langInitialized) return;
     // Reset to local base whenever lang changes
     setProjectList(lang === "es" ? PROJECTS_LIST_ES : PROJECTS_LIST_EN);
     setFeedList(lang === "es" ? FEED_POSTS_ES : FEED_POSTS_EN);
@@ -186,12 +223,34 @@ export default function Home() {
       .catch((err) => {
         console.warn("Using offline portfolio fallback:", err);
       });
-  }, [lang]);
+  }, [lang, langInitialized]);
 
   const filteredFeed =
     selectedFeedType === "all"
       ? feedList
       : feedList.filter((post) => post.type === selectedFeedType);
+
+  const officialCerts = certificationsList.filter((c) => c.kind !== "badge");
+  const badgeCerts = certificationsList.filter((c) => c.kind === "badge");
+
+  const formatCertDate = (cert: Certification): string => {
+    if (cert.isoDate && /^\d{4}-\d{2}-\d{2}/.test(cert.isoDate)) {
+      const [year, month] = cert.isoDate.split("-");
+      const monthsEs = [
+        "Ene", "Feb", "Mar", "Abr", "May", "Jun",
+        "Jul", "Ago", "Sep", "Oct", "Nov", "Dic",
+      ];
+      const monthsEn = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+      ];
+      const monthIdx = Number(month) - 1;
+      if (monthIdx >= 0 && monthIdx < 12) {
+        return `${lang === "es" ? monthsEs[monthIdx] : monthsEn[monthIdx]} ${year}`;
+      }
+    }
+    return cert.issuedDate;
+  };
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(PORTFOLIO_DATA.personal.email);
@@ -200,7 +259,20 @@ export default function Home() {
   };
 
   const toggleLang = () => {
-    setLang((prev) => (prev === "es" ? "en" : "es"));
+    setLang((prev) => {
+      const next = prev === "es" ? "en" : "es";
+      try {
+        window.localStorage.setItem("portfolio_lang", next);
+        const url = new URL(window.location.href);
+        if (url.searchParams.has("lang")) {
+          url.searchParams.set("lang", next);
+          window.history.replaceState({}, "", url.toString());
+        }
+      } catch {
+        // ignore storage/history errors
+      }
+      return next;
+    });
   };
 
   const toggleTheme = () => {
@@ -209,14 +281,25 @@ export default function Home() {
 
   return (
     <div className="relative min-h-screen bg-slate-50 dark:bg-[#070a12] text-slate-800 dark:text-slate-100 bg-grid-pattern transition-colors duration-200">
+      {/* Skip to main content link for keyboard navigation */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-cyan-600 focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-cyan-300"
+      >
+        {t.a11y.skipToMain}
+      </a>
+
       {/* Decorative ambient gradients */}
       <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-gradient-to-b from-cyan-500/10 via-blue-600/5 to-transparent blur-[140px] pointer-events-none -z-10" />
       <div className="fixed bottom-0 right-0 w-[600px] h-[400px] bg-gradient-to-tl from-amber-500/5 via-orange-600/5 to-transparent blur-[140px] pointer-events-none -z-10" />
 
       {/* NAVBAR */}
-      <header className="sticky top-0 z-50 backdrop-blur-md bg-white/80 dark:bg-[#070a12]/80 border-b border-slate-200 dark:border-slate-800/80 transition-colors">
+      <header className="sticky top-0 z-50 backdrop-blur-md bg-white/85 dark:bg-[#070a12]/85 border-b border-slate-200 dark:border-slate-800/80 transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 lg:gap-6">
-          <a href="#" className="flex items-center gap-3 group shrink-0">
+          <a
+            href="#"
+            className="flex items-center gap-3 group shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+          >
             {/* Circular LinkedIn-style navbar avatar */}
             <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-cyan-500/50 shadow-md shadow-cyan-500/20 group-hover:scale-105 transition-transform bg-slate-200 dark:bg-slate-800 p-0.5 shrink-0">
               <img
@@ -230,28 +313,46 @@ export default function Home() {
                 {PORTFOLIO_DATA.personal.name}
               </span>
               <span className="text-xs text-cyan-600 dark:text-cyan-400 font-mono flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 motion-safe:animate-pulse shrink-0" />
                 <span>Data Engineer</span>
               </span>
             </div>
           </a>
 
           {/* Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-5 xl:gap-7 text-[13px] xl:text-sm font-medium text-slate-600 dark:text-slate-400 shrink-0">
-            <a href="#proyectos" className="whitespace-nowrap hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
+          <nav
+            aria-label={t.a11y.primaryNav}
+            className="hidden lg:flex items-center gap-5 xl:gap-7 text-[13px] xl:text-sm font-medium text-slate-600 dark:text-slate-400 shrink-0"
+          >
+            <a
+              href="#proyectos"
+              className="whitespace-nowrap hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+            >
               {t.nav.projects}
             </a>
-            <a href="#feed" className="whitespace-nowrap hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors flex items-center gap-1.5">
+            <a
+              href="#feed"
+              className="whitespace-nowrap hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors flex items-center gap-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+            >
               <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
               {t.nav.feed}
             </a>
-            <a href="#stack" className="whitespace-nowrap hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
+            <a
+              href="#stack"
+              className="whitespace-nowrap hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+            >
               {t.nav.stack}
             </a>
-            <a href="#experiencia" className="whitespace-nowrap hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
+            <a
+              href="#experiencia"
+              className="whitespace-nowrap hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+            >
               {t.nav.experience}
             </a>
-            <a href="#certificaciones" className="whitespace-nowrap hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
+            <a
+              href="#certificaciones"
+              className="whitespace-nowrap hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+            >
               {t.nav.certifications}
             </a>
           </nav>
@@ -261,8 +362,9 @@ export default function Home() {
             {/* Language Switcher Button */}
             <button
               onClick={toggleLang}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono font-bold text-slate-700 dark:text-slate-200 hover:border-cyan-500 transition-all shadow-sm whitespace-nowrap"
-              title="Cambiar idioma / Switch language"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono font-bold text-slate-700 dark:text-slate-200 hover:border-cyan-500 transition-all shadow-sm whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+              title={t.a11y.switchLang}
+              aria-label={t.a11y.switchLang}
             >
               <Globe className="w-3.5 h-3.5 text-cyan-500" />
               <span>{lang === "es" ? "EN" : "ES"}</span>
@@ -271,9 +373,9 @@ export default function Home() {
             {/* Dark / Light Mode Switcher */}
             <button
               onClick={toggleTheme}
-              className="p-1.5 sm:p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-cyan-500 transition-all shadow-sm"
-              title="Alternar modo claro / oscuro"
-              aria-label="Toggle theme"
+              className="p-1.5 sm:p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-cyan-500 transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+              title={t.a11y.toggleTheme}
+              aria-label={t.a11y.toggleTheme}
             >
               {theme === "dark" ? (
                 <Sun className="w-4 h-4 text-amber-400" />
@@ -288,7 +390,7 @@ export default function Home() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub"
-              className="p-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/60 rounded-lg transition-colors hidden sm:inline-block"
+              className="p-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/60 rounded-lg transition-colors hidden sm:inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
             >
               <GithubIcon className="w-4 h-4" />
             </a>
@@ -297,7 +399,7 @@ export default function Home() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn"
-              className="p-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/60 rounded-lg transition-colors hidden sm:inline-block"
+              className="p-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/60 rounded-lg transition-colors hidden sm:inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
             >
               <LinkedinIcon className="w-4 h-4" />
             </a>
@@ -307,7 +409,7 @@ export default function Home() {
               href={`/api/cv?lang=${lang}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-medium text-xs shadow-md shadow-cyan-500/20 transition-all hover:scale-[1.02] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-medium text-xs shadow-md shadow-cyan-500/20 transition-all hover:scale-[1.02] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
             >
               <Download className="w-3.5 h-3.5" />
               <span className="hidden xl:inline">{t.nav.downloadCv}</span>
@@ -315,15 +417,65 @@ export default function Home() {
             </a>
           </div>
         </div>
+
+        {/* Compact Mobile Quick-Jump Nav Bar */}
+        <nav
+          aria-label={t.a11y.mobileNav}
+          className="lg:hidden border-t border-slate-200/70 dark:border-slate-800/70 bg-white/70 dark:bg-[#070a12]/70"
+        >
+          <div className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+            <a
+              href="#proyectos"
+              className="whitespace-nowrap hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded px-1"
+            >
+              {t.nav.projects}
+            </a>
+            <a
+              href="#experiencia"
+              className="whitespace-nowrap hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded px-1"
+            >
+              {t.nav.experience}
+            </a>
+            <a
+              href="#stack"
+              className="whitespace-nowrap hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded px-1"
+            >
+              {t.nav.stack}
+            </a>
+            <a
+              href="#certificaciones"
+              className="whitespace-nowrap hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded px-1"
+            >
+              {t.nav.certifications}
+            </a>
+            <a
+              href="#feed"
+              className="whitespace-nowrap hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded px-1"
+            >
+              <Sparkles className="w-3 h-3 text-amber-500 shrink-0" />
+              {t.nav.feed}
+            </a>
+          </div>
+        </nav>
       </header>
 
+      <main id="main-content">
       {/* HERO SECTION */}
-      <section className="pt-16 sm:pt-20 pb-16 px-4 sm:px-6 max-w-6xl mx-auto">
+      <section className="pt-12 sm:pt-20 pb-16 px-4 sm:px-6 max-w-6xl mx-auto">
         <div className="flex flex-col items-start gap-6">
-          {/* Status badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/60 text-xs font-mono text-slate-700 dark:text-slate-300 shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-            <span>{t.hero.statusBadge}</span>
+          {/* Status badge + Remote availability */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/60 text-xs font-mono text-slate-700 dark:text-slate-300 shadow-sm">
+              <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-40 motion-safe:animate-ping" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+              </span>
+              <span>{t.hero.statusBadge}</span>
+            </div>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200/80 dark:border-cyan-800/60 text-[11px] font-mono text-cyan-700 dark:text-cyan-300">
+              <Globe className="w-3 h-3 shrink-0" />
+              <span>{t.hero.availability}</span>
+            </div>
           </div>
 
           {/* Main Hero grid with circular LinkedIn-style avatar */}
@@ -456,9 +608,16 @@ export default function Home() {
                       </div>
 
                       <div className="min-w-0 lg:pt-1">
-                        <span className={`block text-[11px] font-mono font-bold ${yearClass}`}>
-                          {item.year}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className={`text-[11px] font-mono font-bold ${yearClass}`}>
+                            {item.year}
+                          </span>
+                          {item.kind === "goal" && (
+                            <span className="text-[9px] font-mono font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                              {t.timeline.goalTag}
+                            </span>
+                          )}
+                        </div>
                         <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 leading-snug mt-0.5">
                           {item.title}
                         </h3>
@@ -475,7 +634,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* PROJECTS & CASE STUDIES (With Cover Image Support) */}
+      {/* PUBLIC CASE STUDIES */}
       <section id="proyectos" className="py-16 px-4 sm:px-6 max-w-6xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div>
@@ -485,117 +644,192 @@ export default function Home() {
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
               {t.projectsSection.title}
             </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 max-w-2xl">
+              {t.projectsSection.subtitle}
+            </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {projectList.map((project) => (
-            <div
-              key={project.id}
-              className="p-6 sm:p-7 rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 hover:border-cyan-500/50 transition-all flex flex-col justify-between group shadow-sm hover:shadow-xl hover:shadow-cyan-500/5 overflow-hidden"
-            >
-              <div>
-                {/* Optional Cover Image Banner */}
-                {project.coverImage && (
-                  <div className="w-full h-48 rounded-xl overflow-hidden mb-4 border border-slate-200 dark:border-slate-800 relative bg-white dark:bg-slate-950 p-2 flex items-center justify-center">
-                    <img
-                      src={project.coverImage}
-                      alt={project.title}
-                      className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-300"
-                    />
-                  </div>
-                )}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {projectList.map((project, idx) => {
+            const isOpen = Boolean(openCases[project.id]);
+            const regionId = `case-${project.id}`;
+            return (
+              <article
+                key={project.id}
+                className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 hover:border-cyan-500/50 transition-all flex flex-col justify-between gap-5 shadow-sm hover:shadow-xl hover:shadow-cyan-500/5"
+              >
+                <div>
+                  {project.coverImage && (
+                    <div className="mb-4">
+                      <DiagramViewer
+                        src={project.coverImage}
+                        alt={project.imageAlt || project.title}
+                        zoomLabel={t.projectsSection.zoomCover}
+                        closeLabel={t.projectsSection.closeViewer}
+                        hint={t.projectsSection.viewerHint}
+                        thumbClassName="h-44"
+                        surfaceClassName={
+                          project.coverBg === "dark" ? "bg-[#082433]" : "bg-white"
+                        }
+                      />
+                    </div>
+                  )}
 
-                <div className="flex items-center justify-between gap-3 mb-3">
-                  <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-cyan-700 dark:text-cyan-300 border border-slate-200 dark:border-slate-700">
-                    {project.category}
+                  <span className="inline-block text-[11px] font-mono font-bold px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-cyan-700 dark:text-cyan-300 border border-slate-200 dark:border-slate-700 mb-3">
+                    {String(idx + 1).padStart(2, "0")} · {project.scopeBadge}
                   </span>
-                  <span className="text-xs font-mono text-slate-500 font-medium">
-                    {project.architectureType}
-                  </span>
-                </div>
 
-                <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100 group-hover:text-cyan-600 dark:group-hover:text-cyan-300 transition-colors">
-                  {project.title}
-                </h3>
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1 mb-3">
-                  {project.subtitle}
-                </p>
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 leading-snug">
+                    {project.title}
+                  </h3>
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1 mb-3">
+                    {project.subtitle}
+                  </p>
 
-                {/* Formatted description with fast-scanning highlights */}
-                <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-6">
-                  <FormattedText text={project.description} />
-                </p>
+                  <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <FormattedText text={project.description} />
+                  </p>
+                  {project.sourceNote && (
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-2 leading-snug">
+                      {project.sourceNote}
+                    </p>
+                  )}
 
-                {/* Layer details if available */}
-                {project.architectureLayers && (
-                  <div className="mb-6 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 space-y-2 text-xs">
-                    <div className="flex items-start gap-2">
-                      <span className="font-mono text-amber-600 dark:text-amber-400 font-bold w-12 shrink-0">Bronze:</span>
-                      <span className="text-slate-600 dark:text-slate-400">{project.architectureLayers.bronze}</span>
-                    </div>
-                    <div className="flex items-start gap-2">
-                      <span className="font-mono text-slate-700 dark:text-slate-300 font-bold w-12 shrink-0">Silver:</span>
-                      <span className="text-slate-600 dark:text-slate-400">{project.architectureLayers.silver}</span>
-                    </div>
-                    <div className="flex items-start gap-2">
-                      <span className="font-mono text-yellow-600 dark:text-yellow-400 font-bold w-12 shrink-0">Gold:</span>
-                      <span className="text-slate-600 dark:text-slate-400">{project.architectureLayers.gold}</span>
-                    </div>
-                  </div>
-                )}
-
-                {/* Impact metrics chips */}
-                {project.impactMetrics && project.impactMetrics.length > 0 && (
-                  <div className="grid grid-cols-3 gap-2 mb-6">
-                    {project.impactMetrics.map((m, mIdx) => (
-                      <div
-                        key={mIdx}
-                        className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60 text-center"
-                      >
-                        <div className="text-xs font-bold text-cyan-600 dark:text-cyan-300 font-mono truncate">
-                          {m.value}
-                        </div>
-                        <div className="text-[10px] text-slate-500 mt-0.5 truncate font-medium">
-                          {m.label}
-                        </div>
+                  {project.caseStudy && (
+                    <dl className="mt-4 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/90 dark:border-slate-800/90 space-y-2 text-xs leading-relaxed">
+                      <div>
+                        <dt className="inline font-mono font-bold uppercase tracking-wide text-[10px] text-amber-700 dark:text-amber-400 mr-1.5">
+                          {t.projectsSection.caseLabels.problem}
+                        </dt>
+                        <dd className="inline text-slate-700 dark:text-slate-300">{project.caseStudy.problem}</dd>
                       </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div>
-                {/* Tech tags */}
-                <div className="flex flex-wrap gap-1.5 pt-4 border-t border-slate-200 dark:border-slate-800/80 mb-4">
-                  {project.tags.map((tag, tIdx) => (
-                    <span
-                      key={tIdx}
-                      className="px-2 py-0.5 rounded text-[11px] font-mono bg-slate-100 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 font-medium"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-
-                {/* Actions */}
-                <div className="flex items-center gap-3">
-                  {project.githubUrl && (
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-white transition-colors"
-                    >
-                      <GithubIcon className="w-3.5 h-3.5" />
-                      {t.projectsSection.viewRepo}
-                      <ArrowUpRight className="w-3 h-3 text-slate-400" />
-                    </a>
+                      <div>
+                        <dt className="inline font-mono font-bold uppercase tracking-wide text-[10px] text-cyan-700 dark:text-cyan-400 mr-1.5">
+                          {t.projectsSection.caseLabels.decision}
+                        </dt>
+                        <dd className="inline text-slate-700 dark:text-slate-300">{project.caseStudy.decision}</dd>
+                      </div>
+                      <div>
+                        <dt className="inline font-mono font-bold uppercase tracking-wide text-[10px] text-emerald-700 dark:text-emerald-400 mr-1.5">
+                          {t.projectsSection.caseLabels.evidence}
+                        </dt>
+                        <dd className="inline text-slate-700 dark:text-slate-300">{project.caseStudy.evidence}</dd>
+                      </div>
+                    </dl>
                   )}
                 </div>
-              </div>
-            </div>
-          ))}
+
+                <div>
+                  <div className="flex flex-wrap gap-1.5 pt-4 border-t border-slate-200 dark:border-slate-800/80 mb-4">
+                    {project.tags.map((tag, tIdx) => (
+                      <span
+                        key={tIdx}
+                        className="px-2 py-0.5 rounded text-[11px] font-mono bg-slate-100 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 font-medium"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                    {project.githubUrl && (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900 dark:text-slate-100 hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+                      >
+                        <GithubIcon className="w-3.5 h-3.5" />
+                        {t.projectsSection.viewRepo}
+                        <ArrowUpRight className="w-3 h-3 text-slate-400" />
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setOpenCases((prev) => ({ ...prev, [project.id]: !prev[project.id] }))}
+                      aria-expanded={isOpen}
+                      aria-controls={regionId}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-cyan-700 dark:text-cyan-400 hover:text-cyan-600 dark:hover:text-cyan-300 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+                    >
+                      {isOpen ? t.projectsSection.hideCase : t.projectsSection.viewCase}
+                      <ChevronDown className={`w-3.5 h-3.5 transition-transform motion-reduce:transition-none ${isOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  {isOpen && (
+                    <div id={regionId} className="mt-4 pt-4 border-t border-dashed border-slate-300 dark:border-slate-700 space-y-4">
+                      {project.diagramImage && (
+                        <div>
+                          <h4 className="text-[11px] font-mono font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">
+                            {t.projectsSection.diagramTitle}
+                          </h4>
+                          <DiagramViewer
+                            src={project.diagramImage}
+                            alt={project.diagramAlt || project.title}
+                            zoomLabel={t.projectsSection.zoom}
+                            closeLabel={t.projectsSection.closeViewer}
+                            hint={t.projectsSection.viewerHint}
+                            thumbClassName="h-32"
+                          />
+                        </div>
+                      )}
+
+                      {project.details && project.details.length > 0 && (
+                        <div>
+                          <h4 className="text-[11px] font-mono font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">
+                            {t.projectsSection.details}
+                          </h4>
+                          <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300 leading-relaxed list-disc pl-4 marker:text-cyan-500">
+                            {project.details.map((d, dIdx) => (
+                              <li key={dIdx}>{d}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {project.impactMetrics && project.impactMetrics.length > 0 && (
+                        <div className="grid grid-cols-3 gap-2">
+                          {project.impactMetrics.map((m, mIdx) => (
+                            <div
+                              key={mIdx}
+                              className="p-2 rounded-lg bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60 text-center"
+                            >
+                              <div className="text-[11px] font-bold text-cyan-700 dark:text-cyan-300 font-mono leading-tight">{m.value}</div>
+                              <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 font-medium">{m.label}</div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {project.evidenceLinks && project.evidenceLinks.length > 0 && (
+                        <div>
+                          <h4 className="text-[11px] font-mono font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">
+                            {t.projectsSection.evidenceLinks}
+                          </h4>
+                          <ul className="flex flex-col gap-1.5">
+                            {project.evidenceLinks.map((ev, eIdx) => (
+                              <li key={eIdx}>
+                                <a
+                                  href={ev.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 text-xs font-medium text-cyan-700 dark:text-cyan-400 hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+                                >
+                                  <span>{ev.label}</span>
+                                  <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </article>
+            );
+          })}
         </div>
       </section>
 
@@ -608,7 +842,7 @@ export default function Home() {
                 <Sparkles className="w-4 h-4 text-amber-500" /> {t.feedSection.pill}
                 {isNotionSync && (
                   <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 lowercase">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
                     notion live
                   </span>
                 )}
@@ -778,7 +1012,7 @@ export default function Home() {
           </div>
 
           <div className="mt-8 text-center text-xs font-mono text-slate-500 dark:text-slate-400 flex items-center justify-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
             <span>{t.feedSection.syncedWithNotion}</span>
           </div>
         </div>
@@ -997,57 +1231,135 @@ export default function Home() {
           </a>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {certificationsList.map((cert, idx) => (
-            <div
-              key={idx}
-              className="p-6 rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/50 transition-all flex flex-col justify-between shadow-sm"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span
-                    className={`px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wider ${
-                      cert.badgeType === "databricks"
-                        ? "bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20"
-                        : cert.badgeType === "azure"
-                        ? "bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"
-                        : "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border border-yellow-500/20"
-                    }`}
-                  >
-                    {cert.issuer}
-                  </span>
-                  <span className="text-xs font-mono text-slate-500">{cert.issuedDate}</span>
-                </div>
-
-                <h3 className="font-bold text-slate-900 dark:text-slate-100 text-base mb-2">{cert.name}</h3>
-
-                <div className="flex flex-wrap gap-1.5 my-4">
-                  {cert.skills.map((s, sIdx) => (
-                    <span
-                      key={sIdx}
-                      className="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium"
-                    >
-                      {s}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="pt-4 border-t border-slate-200 dark:border-slate-800/80">
-                <a
-                  href={cert.verifyUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-600 dark:text-cyan-400 hover:text-cyan-500 dark:hover:text-cyan-300 transition-colors"
+        <div className="space-y-10">
+          {/* Official Certifications */}
+          <div>
+            <h3 className="text-sm font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-4 flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+              {t.certificationsSection.officialGroupTitle}
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {officialCerts.map((cert, idx) => (
+                <div
+                  key={`official-${idx}`}
+                  className="p-6 rounded-2xl bg-white dark:bg-slate-900/80 border-2 border-cyan-500/25 dark:border-cyan-500/25 hover:border-cyan-500/60 transition-all flex flex-col justify-between shadow-md"
                 >
-                  {t.certificationsSection.verifyBtn}
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <span
+                        className={`px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wider ${
+                          cert.badgeType === "databricks"
+                            ? "bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20"
+                            : cert.badgeType === "azure"
+                            ? "bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"
+                            : "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border border-yellow-500/20"
+                        }`}
+                      >
+                        {cert.issuer}
+                      </span>
+                      <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                        {formatCertDate(cert)}
+                      </span>
+                    </div>
+
+                    <h4 className="font-bold text-slate-900 dark:text-slate-100 text-base mb-2">
+                      {cert.name}
+                    </h4>
+
+                    <div className="flex flex-wrap gap-1.5 my-4">
+                      {cert.skills.map((s, sIdx) => (
+                        <span
+                          key={sIdx}
+                          className="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium"
+                        >
+                          {s}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="pt-4 border-t border-slate-200 dark:border-slate-800/80">
+                    <a
+                      href={cert.verifyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-700 dark:text-cyan-400 hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+                    >
+                      {t.certificationsSection.verifyBtn}
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Knowledge Badges & Specialized Training */}
+          {badgeCerts.length > 0 && (
+            <div>
+              <h3 className="text-sm font-mono font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-4 flex items-center gap-2">
+                <Award className="w-4 h-4 text-amber-500" />
+                {t.certificationsSection.badgesGroupTitle}
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {badgeCerts.map((cert, idx) => (
+                  <div
+                    key={`badge-${idx}`}
+                    className="p-5 rounded-2xl bg-slate-50/90 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/40 transition-all flex flex-col justify-between shadow-sm"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <span
+                          className={`px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider ${
+                            cert.badgeType === "databricks"
+                              ? "bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20"
+                              : cert.badgeType === "azure"
+                              ? "bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"
+                              : "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border border-yellow-500/20"
+                          }`}
+                        >
+                          {cert.issuer}
+                        </span>
+                        <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                          {formatCertDate(cert)}
+                        </span>
+                      </div>
+
+                      <h4 className="font-semibold text-slate-900 dark:text-slate-100 text-sm mb-2">
+                        {cert.name}
+                      </h4>
+
+                      <div className="flex flex-wrap gap-1.5 my-3">
+                        {cert.skills.map((s, sIdx) => (
+                          <span
+                            key={sIdx}
+                            className="px-2 py-0.5 rounded text-[10px] font-mono bg-white dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/60"
+                          >
+                            {s}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800/70">
+                      <a
+                        href={cert.verifyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-700 dark:text-cyan-400 hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+                      >
+                        {t.certificationsSection.verifyBtn}
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
-          ))}
+          )}
         </div>
       </section>
+      </main>
 
       {/* FOOTER */}
       <footer className="py-12 px-4 sm:px-6 border-t border-slate-200 dark:border-slate-800/80 max-w-6xl mx-auto transition-colors">

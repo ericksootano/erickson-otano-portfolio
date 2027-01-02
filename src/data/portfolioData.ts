@@ -1,16 +1,41 @@
+import { PROJECTS_LIST_ES, PROJECTS_LIST_EN } from "./projectsData";
+
+export { PROJECTS_LIST_ES, PROJECTS_LIST_EN };
+
+export interface ProjectEvidenceLink {
+  label: string;
+  url: string;
+}
+
+export interface ProjectCaseStudy {
+  problem: string;
+  decision: string;
+  evidence: string;
+}
+
 export interface Project {
   id: string;
+  order: number;
+  scopeBadge: string;
+  sourceNote?: string;
+  details?: string[];
   title: string;
   subtitle: string;
   description: string;
   architectureType: string;
+  caseStudy?: ProjectCaseStudy;
   impactMetrics: { label: string; value: string }[];
+  evidenceLinks?: ProjectEvidenceLink[];
   tags: string[];
   githubUrl?: string;
   demoUrl?: string;
   featured: boolean;
   category: "Enterprise" | "Open Source" | "Pipelines";
   coverImage?: string;
+  imageAlt?: string;
+  coverBg?: "dark" | "light";
+  diagramImage?: string;
+  diagramAlt?: string;
   architectureLayers?: {
     bronze: string;
     silver: string;
@@ -32,6 +57,8 @@ export interface Certification {
   name: string;
   issuer: string;
   issuedDate: string;
+  isoDate?: string;
+  kind?: "certification" | "badge";
   credentialId?: string;
   verifyUrl: string;
   badgeType: "databricks" | "azure" | "other";
@@ -82,11 +109,21 @@ export const TECH_ITEMS: TechItem[] = [
   { name: "Polars & PyArrow", iconName: "polars", category: "languages" },
 
   // BI & Semantic Layer
-  { name: "Power BI (DAX & Modelado)", iconName: "powerBi", category: "analytics" },
+  { name: "Power BI", iconName: "powerBi", category: "analytics" },
 ];
 
 export const PORTFOLIO_I18N = {
   es: {
+    meta: {
+      title: "Erickson Otaño | Ingeniero de Datos — Azure Databricks & Lakehouse",
+    },
+    a11y: {
+      skipToMain: "Saltar al contenido principal",
+      toggleTheme: "Alternar modo claro / oscuro",
+      switchLang: "Cambiar idioma / Switch language",
+      primaryNav: "Navegación principal",
+      mobileNav: "Navegación móvil",
+    },
     nav: {
       projects: "Proyectos",
       feed: "Feed",
@@ -96,7 +133,8 @@ export const PORTFOLIO_I18N = {
       downloadCv: "Descargar CV",
     },
     hero: {
-      statusBadge: "Modernizando Lakehouses con Azure Databricks & Delta Lake",
+      statusBadge: "Azure Databricks · PySpark · SQL",
+      availability: "Santo Domingo (AST / UTC-4) · Open to Remote (EN / ES)",
       titlePre: "Ingeniería de Datos a escala ",
       titleHighlight: "Lakehouse",
       titlePost: " para entornos corporativos.",
@@ -104,35 +142,52 @@ export const PORTFOLIO_I18N = {
       bioIntro: "Soy",
       bioName: "Erickson Otaño",
       bioBody:
-        ", Data Engineer en **AB InBev**. Especializado en integración de datos críticos (**SAP**, **SQL Server**), pipelines de alto rendimiento con **PySpark** y **Polars**, gobernanza con **Unity Catalog**, arquitecturas **Medallion (Bronze/Silver/Gold)** y modelos analíticos en **Power BI**.",
+        ", Data Engineer en AB InBev. Construyo pipelines de datos confiables y soluciones lakehouse con **Azure Databricks**, **PySpark** y **SQL**, con foco en calidad de datos, rendimiento y valor de negocio.",
       ctaProjects: "Explorar Casos de Estudio",
       ctaCv: "Descargar CV (PDF)",
       ctaContact: "Copiar Correo",
       ctaCopied: "¡Correo copiado!",
     },
     metrics: [
-      { label: "Registros en Lakehouse", value: "+130M", detail: "Pipeline de obsolescencia migrado a Azure Databricks (PySpark/Delta)" },
-      { label: "Optimización Runtime", value: ">86%", detail: "Reducción de >15 min a 2 min y Disk Spill de 5.9 GB a 0" },
-      { label: "Cuadratura Contable", value: "99.9%", detail: "Conciliación financiera validada entre Lakehouse y SQL Server legado" },
-      { label: "Ahorro en Reportes", value: "-91.7%", detail: "Automatización con Python y Power Query de 2 horas a 10 minutos" },
+      { label: "Años trabajando con datos", value: "8+", detail: "2 como Data Engineer y más de 6 como Analista de Datos" },
+      { label: "Optimización de rendimiento", value: ">86%", detail: "Menos tiempo de ejecución al migrar un pipeline de alto volumen a Databricks" },
+      { label: "Conciliación vs. legado", value: "99.9%", detail: "Resultado en pruebas de desarrollo; la validación con analistas sigue en curso" },
+      { label: "Automatización de reportes", value: "-91.7%", detail: "Tiempo de actualización, de 2 horas a 10 minutos (rol anterior)" },
     ],
     timeline: {
       pill: "Resumen de Trayectoria",
       title: "De Analítica de Datos a Lakehouse en Azure Databricks",
+      goalTag: "Meta / Planeado",
       items: [
-        { year: "2015–2022", title: "Analista de Datos · EDEESTE", detail: "+1M lecturas y -91.7% tiempo en reportes", kind: "work" as const },
+        { year: "2015–2022", title: "Analista de Datos · EDEESTE", detail: "Telemetría y automatización de reportes", kind: "work" as const },
         { year: "2021", title: "Ingeniero de Software", detail: "Grado universitario en UNAPEC", kind: "edu" as const },
-        { year: "2024", title: "Data Engineer · AB InBev", detail: "Migración SQL Server/SAP a Lakehouse", kind: "work" as const },
+        { year: "2024", title: "Data Engineer · AB InBev", detail: "Migración de SQL Server a Lakehouse (en curso)", kind: "work" as const },
         { year: "2025", title: "Azure DP-900 & Lakeflow", detail: "Fundamentos de datos e ingesta incremental", kind: "cert" as const },
-        { year: "2026", title: "Databricks Associate & AZ-900", detail: "+130M registros, >86% runtime y 99.9% cuadratura", kind: "cert" as const },
-        { year: "2027", title: "Meta: Databricks Pro & Fabric", detail: "Certificación Professional y analítica unificada", kind: "goal" as const },
+        { year: "2026", title: "Databricks Associate & AZ-900", detail: "Certificaciones oficiales de Databricks y Microsoft", kind: "cert" as const },
+        { year: "2027", title: "Databricks Pro & Fabric", detail: "Objetivos de estudio; aún no obtenidos", kind: "goal" as const },
       ],
     },
     projectsSection: {
-      pill: "Proyectos Seleccionados",
-      title: "Casos de Estudio & Data Pipelines",
+      pill: "Casos de Estudio",
+      title: "Proyectos Públicos de Ingeniería de Datos",
+      subtitle:
+        "Proyectos personales con datos públicos, independientes de mi trabajo. Cada caso resume el problema, la decisión técnica y la evidencia verificable.",
       filterAll: "Todos",
       viewRepo: "Ver Repositorio",
+      viewCase: "Ver caso completo",
+      hideCase: "Ocultar caso",
+      details: "Detalles técnicos",
+      evidenceLinks: "Evidencia y enlaces",
+      diagramTitle: "Diagrama de arquitectura",
+      zoom: "Ampliar diagrama",
+      zoomCover: "Ampliar imagen",
+      closeViewer: "Cerrar visor",
+      viewerHint: "Esc para cerrar",
+      caseLabels: {
+        problem: "Problema",
+        decision: "Decisión & Trade-off",
+        evidence: "Evidencia",
+      },
     },
     feedSection: {
       pill: "Bitácora & Aprendizaje en Vivo",
@@ -154,7 +209,7 @@ export const PORTFOLIO_I18N = {
         databases: "Bases de Datos & SAP",
         devops: "DevOps, CI/CD & Cloud",
         languages: "Procesamiento & Lenguajes",
-        analytics: "BI & Modelado Semántico",
+        analytics: "BI (complementario)",
       },
     },
     experienceSection: {
@@ -164,7 +219,9 @@ export const PORTFOLIO_I18N = {
     certificationsSection: {
       pill: "Credenciales Oficiales",
       title: "Certificaciones Verificadas",
-      subtitle: "Credenciales emitidas por Databricks Academy, Microsoft y Partners Oficiales.",
+      subtitle: "Credenciales emitidas por Databricks Academy y Microsoft, separando certificaciones oficiales de badges y cursos.",
+      officialGroupTitle: "Certificaciones Oficiales",
+      badgesGroupTitle: "Knowledge Badges & Cursos Especializados",
       walletBtn: "Ver Wallet Oficial en Accredible",
       verifyBtn: "Verificar Credencial",
     },
@@ -174,6 +231,16 @@ export const PORTFOLIO_I18N = {
     },
   },
   en: {
+    meta: {
+      title: "Erickson Otaño | Data Engineer — Azure Databricks & Lakehouse",
+    },
+    a11y: {
+      skipToMain: "Skip to main content",
+      toggleTheme: "Toggle light / dark theme",
+      switchLang: "Switch language / Cambiar idioma",
+      primaryNav: "Primary navigation",
+      mobileNav: "Mobile navigation",
+    },
     nav: {
       projects: "Projects",
       feed: "Feed",
@@ -183,7 +250,8 @@ export const PORTFOLIO_I18N = {
       downloadCv: "Download CV",
     },
     hero: {
-      statusBadge: "Modernizing Lakehouses with Azure Databricks & Delta Lake",
+      statusBadge: "Azure Databricks · PySpark · SQL",
+      availability: "Santo Domingo (AST / UTC-4) · Open to Remote (EN / ES)",
       titlePre: "Enterprise-Grade Data Engineering at ",
       titleHighlight: "Lakehouse",
       titlePost: " Scale.",
@@ -191,35 +259,52 @@ export const PORTFOLIO_I18N = {
       bioIntro: "I am",
       bioName: "Erickson Otaño",
       bioBody:
-        ", Data Engineer at **AB InBev**. Specialized in mission-critical data integration (**SAP**, **SQL Server**), high-performance pipelines with **PySpark** and **Polars**, governance with **Unity Catalog**, **Medallion (Bronze/Silver/Gold)** architectures, and semantic models in **Power BI**.",
+        ", Data Engineer at AB InBev. I build reliable data pipelines and lakehouse solutions with **Azure Databricks**, **PySpark** and **SQL**, focused on data quality, performance and business value.",
       ctaProjects: "Explore Case Studies",
       ctaCv: "Download CV (PDF)",
       ctaContact: "Copy Email",
       ctaCopied: "Email copied!",
     },
     metrics: [
-      { label: "Lakehouse Scale", value: "+130M", detail: "Obsolescence pipeline migrated to Azure Databricks (PySpark/Delta)" },
-      { label: "Runtime Optimization", value: ">86%", detail: "Cut execution from >15 min to 2 min & Disk Spill from 5.9 GB to 0" },
-      { label: "Financial Reconciliation", value: "99.9%", detail: "Accounting accuracy validated between Lakehouse and legacy SQL Server" },
-      { label: "Reporting Time Saved", value: "-91.7%", detail: "Python & Power Query automation slashing updates from 2 h to 10 min" },
+      { label: "Years working with data", value: "8+", detail: "2 as a Data Engineer and 6+ as a Data Analyst" },
+      { label: "Performance optimization", value: ">86%", detail: "Shorter runtime after moving a high-volume pipeline to Databricks" },
+      { label: "Reconciliation vs. legacy", value: "99.9%", detail: "Result in development testing; validation with analysts is still ongoing" },
+      { label: "Reporting automation", value: "-91.7%", detail: "Refresh time, from 2 hours to 10 minutes (previous role)" },
     ],
     timeline: {
       pill: "Career Snapshot",
       title: "From Data Analytics to Azure Databricks Lakehouse",
+      goalTag: "Goal / Planned",
       items: [
-        { year: "2015–2022", title: "Data Analyst · EDEESTE", detail: "+1M readings & -91.7% report time", kind: "work" as const },
+        { year: "2015–2022", title: "Data Analyst · EDEESTE", detail: "Telemetry and reporting automation", kind: "work" as const },
         { year: "2021", title: "B.Sc. Software Engineering", detail: "Graduated from UNAPEC", kind: "edu" as const },
-        { year: "2024", title: "Data Engineer · AB InBev", detail: "SQL Server/SAP to Lakehouse migration", kind: "work" as const },
+        { year: "2024", title: "Data Engineer · AB InBev", detail: "SQL Server to Lakehouse migration (ongoing)", kind: "work" as const },
         { year: "2025", title: "Azure DP-900 & Lakeflow", detail: "Data fundamentals & incremental ingestion", kind: "cert" as const },
-        { year: "2026", title: "Databricks Associate & AZ-900", detail: "+130M rows, >86% runtime & 99.9% accuracy", kind: "cert" as const },
-        { year: "2027", title: "Goal: Databricks Pro & Fabric", detail: "Professional cert & unified analytics", kind: "goal" as const },
+        { year: "2026", title: "Databricks Associate & AZ-900", detail: "Official Databricks and Microsoft certifications", kind: "cert" as const },
+        { year: "2027", title: "Databricks Pro & Fabric", detail: "Study goals; not yet earned", kind: "goal" as const },
       ],
     },
     projectsSection: {
-      pill: "Selected Work",
-      title: "Case Studies & Data Pipelines",
+      pill: "Case Studies",
+      title: "Public Data Engineering Projects",
+      subtitle:
+        "Personal projects on public data, independent of my employer. Each case summarizes the problem, the engineering decision and verifiable evidence.",
       filterAll: "All",
       viewRepo: "View Repository",
+      viewCase: "View case study",
+      hideCase: "Hide case study",
+      details: "Technical details",
+      evidenceLinks: "Evidence and links",
+      diagramTitle: "Architecture diagram",
+      zoom: "Enlarge diagram",
+      zoomCover: "Enlarge image",
+      closeViewer: "Close viewer",
+      viewerHint: "Press Esc to close",
+      caseLabels: {
+        problem: "Problem",
+        decision: "Decision & Trade-off",
+        evidence: "Evidence",
+      },
     },
     feedSection: {
       pill: "Live Log & Learning Track",
@@ -241,7 +326,7 @@ export const PORTFOLIO_I18N = {
         databases: "Databases & SAP",
         devops: "DevOps, CI/CD & Cloud",
         languages: "Processing & Languages",
-        analytics: "BI & Semantic Modeling",
+        analytics: "BI (complementary)",
       },
     },
     experienceSection: {
@@ -251,7 +336,9 @@ export const PORTFOLIO_I18N = {
     certificationsSection: {
       pill: "Official Credentials",
       title: "Verified Certifications",
-      subtitle: "Official credentials issued by Databricks Academy, Microsoft, and Certified Partners.",
+      subtitle: "Credentials issued by Databricks Academy and Microsoft, separating official certifications from badges and training.",
+      officialGroupTitle: "Official Certifications",
+      badgesGroupTitle: "Knowledge Badges & Specialized Training",
       walletBtn: "View Official Wallet on Accredible",
       verifyBtn: "Verify Credential",
     },
@@ -261,168 +348,6 @@ export const PORTFOLIO_I18N = {
     },
   },
 };
-
-export const PROJECTS_LIST_ES: Project[] = [
-  {
-    id: "global-beer-analytics",
-    title: "GlobalBeerAnalytics – High-Performance Data Pipeline",
-    subtitle: "Pipeline ETL analítico con Polars y arquitectura Medallion sobre series temporales macroeconómicas",
-    description: "Pipeline analítico de alta velocidad desarrollado en Python aprovechando la vectorización de **Polars** y **PyArrow**. Procesa series de tiempo de consumo per cápita de bebidas alcohólicas vs **PIB** y niveles de ingreso para más de **200 países (1960–2020)**, optimizando el tiempo de ejecución en más de un **70%** frente a Pandas tradicional.",
-    architectureType: "Bronze-Silver-Gold Vectorized Pipeline",
-    featured: true,
-    category: "Open Source",
-    coverImage: "https://raw.githubusercontent.com/ericksootano/GlobalBeerAnalytics/main/images/etl_medallion_architecture_diagram.svg",
-    githubUrl: "https://github.com/ericksootano/GlobalBeerAnalytics",
-    impactMetrics: [
-      { label: "Serie Temporal", value: "1960 – 2020" },
-      { label: "Cobertura", value: "200+ Países" },
-      { label: "Engine", value: "Polars + PyArrow" },
-    ],
-    tags: ["Python", "Polars", "PyArrow", "Plotly", "Medallion Architecture", "Data Cleaning"],
-    architectureLayers: {
-      bronze: "Ingesta raw multivariable desde fuentes abiertas y datos macroeconómicos",
-      silver: "Normalización vectorial, imputación de series temporales y cálculo de correlaciones per cápita",
-      gold: "Data marts analíticos listos para visualización interactiva y dashboards de tendencias",
-    },
-  },
-  {
-    id: "bikestore-etl-lakehouse",
-    title: "BikeStoreETLProject: Lakehouse con PySpark",
-    subtitle: "Implementación integral de Medallion Architecture en Databricks Community Edition",
-    description: "Pipeline ETL distribuido sobre el dataset relacional de Bike Store. Diseñado con **PySpark** para transformaciones estructuradas en streaming y batch, modelando tablas de dimensiones y hechos con calidad garantizada en cada capa **Delta Lake**.",
-    architectureType: "Databricks Delta Lake Pipeline",
-    featured: true,
-    category: "Pipelines",
-    coverImage: "https://raw.githubusercontent.com/ericksootano/BikeStoreETLProject/main/Docs/Arquitectura_Pipeline.png",
-    githubUrl: "https://github.com/ericksootano/BikeStoreETLProject",
-    impactMetrics: [
-      { label: "Framework", value: "PySpark" },
-      { label: "Storage", value: "Delta Lake" },
-      { label: "Patrón", value: "Star Schema" },
-    ],
-    tags: ["Databricks", "PySpark", "Delta Lake", "ETL/ELT", "Matplotlib", "Orquestación"],
-    architectureLayers: {
-      bronze: "Landing raw de transacciones de ventas e inventario",
-      silver: "Deduplicación, validación de esquemas y join de dimensiones",
-      gold: "Esquema en estrella para análisis de rentabilidad y rendimiento de tiendas",
-    },
-  },
-  {
-    id: "brewops-azure-data-platform",
-    title: "BrewOps Azure Data Platform",
-    subtitle: "Plataforma Lakehouse end-to-end en Azure con ADF, Databricks, Medallion y CI/CD",
-    description: "Plataforma de ingeniería de datos end-to-end con **PostgreSQL**, **Azure SQL**, **Azure Data Factory** y **Azure Databricks**. Implementa **cargas incrementales**, auditoría SQL, **arquitectura Medallion**, modelado dimensional y **CI/CD con GitHub Actions**.",
-    architectureType: "Azure Lakehouse (ADF + Databricks + Medallion)",
-    featured: true,
-    category: "Open Source",
-    coverImage: "https://raw.githubusercontent.com/ericksootano/brewops-azure-data-platform/main/assets/architecture-diagram.png",
-    githubUrl: "https://github.com/ericksootano/brewops-azure-data-platform",
-    impactMetrics: [
-      { label: "Ingesta", value: "Incremental ADF" },
-      { label: "Arquitectura", value: "Medallion" },
-      { label: "DevOps", value: "GitHub Actions" },
-    ],
-    tags: ["Azure Databricks", "Azure Data Factory", "PostgreSQL", "Azure SQL", "Delta Lake", "GitHub Actions"],
-  },
-  {
-    id: "spotify-etl-airflow-docker",
-    title: "Spotify ETL Pipeline: Orquestación con Airflow & Docker",
-    subtitle: "Pipeline ETL contenerizado y orquestado con Apache Airflow para analítica musical",
-    description: "Pipeline ETL automatizado y contenerizado con **Docker** y orquestado mediante **Apache Airflow**. Gestiona la extracción, transformación en **Python** y generación de métricas analíticas de tendencias globales y por país con **DAGs** reproducibles.",
-    architectureType: "Orchestrated ETL (Apache Airflow + Docker)",
-    featured: true,
-    category: "Pipelines",
-    coverImage: "https://raw.githubusercontent.com/ericksootano/spotify-etl-airflow-docker/main/assets/Screenshots/Airflow-graph.png",
-    githubUrl: "https://github.com/ericksootano/spotify-etl-airflow-docker",
-    impactMetrics: [
-      { label: "Orquestación", value: "Airflow DAGs" },
-      { label: "Entorno", value: "Docker Compose" },
-      { label: "Lenguaje", value: "Python ETL" },
-    ],
-    tags: ["Apache Airflow", "Docker", "Python", "ETL/ELT", "Data Pipelines"],
-  },
-];
-
-export const PROJECTS_LIST_EN: Project[] = [
-  {
-    id: "global-beer-analytics",
-    title: "GlobalBeerAnalytics – High-Performance Data Pipeline",
-    subtitle: "Vectorized ETL pipeline using Polars & Medallion architecture over macroeconomic time-series",
-    description: "High-speed analytical pipeline developed in Python leveraging **Polars** vectorization and **PyArrow**. Processes per capita alcohol consumption time series vs. **GDP** and income levels for **200+ countries (1960–2020)**, improving query throughput by over **70%** compared to traditional Pandas.",
-    architectureType: "Bronze-Silver-Gold Vectorized Pipeline",
-    featured: true,
-    category: "Open Source",
-    coverImage: "https://raw.githubusercontent.com/ericksootano/GlobalBeerAnalytics/main/images/etl_medallion_architecture_diagram.svg",
-    githubUrl: "https://github.com/ericksootano/GlobalBeerAnalytics",
-    impactMetrics: [
-      { label: "Time Horizon", value: "1960 – 2020" },
-      { label: "Coverage", value: "200+ Countries" },
-      { label: "Engine", value: "Polars + PyArrow" },
-    ],
-    tags: ["Python", "Polars", "PyArrow", "Plotly", "Medallion Architecture", "Data Cleaning"],
-    architectureLayers: {
-      bronze: "Raw multi-source ingestion from open statistical APIs and macroeconomic indices",
-      silver: "Vectorized normalization, time-series imputation, and per capita correlation computations",
-      gold: "Analytics-ready data marts for interactive dashboards and trend models",
-    },
-  },
-  {
-    id: "bikestore-etl-lakehouse",
-    title: "BikeStoreETLProject: PySpark Distributed Lakehouse",
-    subtitle: "End-to-end Medallion Architecture implementation on Databricks Community Edition",
-    description: "Distributed ETL pipeline on the Bike Store relational dataset. Built with **PySpark** for structured transformations in streaming and batch, modeling dimension and fact tables with strict data quality in each **Delta Lake** layer.",
-    architectureType: "Databricks Delta Lake Pipeline",
-    featured: true,
-    category: "Pipelines",
-    coverImage: "https://raw.githubusercontent.com/ericksootano/BikeStoreETLProject/main/Docs/Arquitectura_Pipeline.png",
-    githubUrl: "https://github.com/ericksootano/BikeStoreETLProject",
-    impactMetrics: [
-      { label: "Framework", value: "PySpark" },
-      { label: "Storage", value: "Delta Lake" },
-      { label: "Pattern", value: "Star Schema" },
-    ],
-    tags: ["Databricks", "PySpark", "Delta Lake", "ETL/ELT", "Matplotlib", "Orchestration"],
-    architectureLayers: {
-      bronze: "Raw landing for sales transactions and inventory logs",
-      silver: "Deduplication, schema validation, and dimension joins",
-      gold: "Star schema designed for store revenue and margin analytics",
-    },
-  },
-  {
-    id: "brewops-azure-data-platform",
-    title: "BrewOps Azure Data Platform",
-    subtitle: "End-to-end Azure Lakehouse platform with ADF, Databricks, Medallion & CI/CD",
-    description: "End-to-end data engineering platform built with **PostgreSQL**, **Azure SQL**, **Azure Data Factory**, and **Azure Databricks**. Implements **incremental loads**, SQL auditing, **Medallion Architecture**, dimensional modeling, and **CI/CD with GitHub Actions**.",
-    architectureType: "Azure Lakehouse (ADF + Databricks + Medallion)",
-    featured: true,
-    category: "Open Source",
-    coverImage: "https://raw.githubusercontent.com/ericksootano/brewops-azure-data-platform/main/assets/architecture-diagram.png",
-    githubUrl: "https://github.com/ericksootano/brewops-azure-data-platform",
-    impactMetrics: [
-      { label: "Ingestion", value: "Incremental ADF" },
-      { label: "Architecture", value: "Medallion" },
-      { label: "DevOps", value: "GitHub Actions" },
-    ],
-    tags: ["Azure Databricks", "Azure Data Factory", "PostgreSQL", "Azure SQL", "Delta Lake", "GitHub Actions"],
-  },
-  {
-    id: "spotify-etl-airflow-docker",
-    title: "Spotify ETL Pipeline: Apache Airflow & Docker",
-    subtitle: "Containerized ETL pipeline orchestrated with Apache Airflow for music streaming analytics",
-    description: "Automated, containerized ETL pipeline powered by **Docker** and orchestrated with **Apache Airflow**. Automates ingestion, **Python** transformations, and analytical outputs for global and country-level trends through reproducible **DAGs**.",
-    architectureType: "Orchestrated ETL (Apache Airflow + Docker)",
-    featured: true,
-    category: "Pipelines",
-    coverImage: "https://raw.githubusercontent.com/ericksootano/spotify-etl-airflow-docker/main/assets/Screenshots/Airflow-graph.png",
-    githubUrl: "https://github.com/ericksootano/spotify-etl-airflow-docker",
-    impactMetrics: [
-      { label: "Orchestration", value: "Airflow DAGs" },
-      { label: "Runtime", value: "Docker Compose" },
-      { label: "Engine", value: "Python ETL" },
-    ],
-    tags: ["Apache Airflow", "Docker", "Python", "ETL/ELT", "Data Pipelines"],
-  },
-];
 
 export const FEED_POSTS_ES: FeedPost[] = [
   {
@@ -544,39 +469,19 @@ export const PORTFOLIO_DATA = {
     {
       name: "Databricks Certified Data Engineer Associate",
       issuer: "Databricks Academy",
-      issuedDate: "1 Mayo, 2026",
+      issuedDate: "May 2026",
+      isoDate: "2026-05-01",
+      kind: "certification" as const,
       verifyUrl: "https://www.credential.net/fa4f590e-ec2c-4d58-88ad-93a5bc283c17",
       badgeType: "databricks" as const,
       skills: ["Data Pipelines", "Lakehouse", "Delta Lake", "Spark SQL", "PySpark", "Workflows"],
     },
     {
-      name: "Knowledge Badge - AI/BI for Data Analysts",
-      issuer: "Databricks Academy",
-      issuedDate: "22 Ene 2026",
-      verifyUrl: "https://www.credential.net/7f111d35-78bc-445f-a354-3480619ac0e6",
-      badgeType: "databricks" as const,
-      skills: ["Databricks Genie", "AI/BI Dashboards", "Semantic Models", "Lakehouse Federation"],
-    },
-    {
-      name: "Knowledge Badge - SQL Analytics on Databricks",
-      issuer: "Databricks Academy",
-      issuedDate: "16 Ene 2026",
-      verifyUrl: "https://www.credential.net/3a1c41db-9b62-42a5-b25a-b26b6497cb73",
-      badgeType: "databricks" as const,
-      skills: ["Databricks SQL", "Photon Engine", "Query Optimization", "Serverless Compute"],
-    },
-    {
-      name: "Data Ingestion with Lakeflow Connect",
-      issuer: "Databricks Academy",
-      issuedDate: "21 Jun 2025",
-      verifyUrl: "/certs/databricks-lakeflow-connect.pdf",
-      badgeType: "databricks" as const,
-      skills: ["Lakeflow Connect", "Auto Loader", "Incremental Ingestion", "Delta Lake"],
-    },
-    {
       name: "Microsoft Certified: Azure Fundamentals (AZ-900)",
       issuer: "Microsoft",
       issuedDate: "Feb 2026",
+      isoDate: "2026-02-01",
+      kind: "certification" as const,
       credentialId: "6313533BDF33B9AE",
       verifyUrl: "https://learn.microsoft.com/api/credentials/share/es-es/ericksonotano/6313533BDF33B9AE?sharingId",
       badgeType: "azure" as const,
@@ -585,11 +490,43 @@ export const PORTFOLIO_DATA = {
     {
       name: "Microsoft Certified: Azure Data Fundamentals (DP-900)",
       issuer: "Microsoft",
-      issuedDate: "2025 / 2026",
+      issuedDate: "Oct 2025",
+      isoDate: "2025-10-01",
+      kind: "certification" as const,
       credentialId: "583F10DEBA82D7B3",
       verifyUrl: "https://learn.microsoft.com/api/credentials/share/en-us/ericksonotano/583F10DEBA82D7B3?sharingId=745DE8D8431EA8DC",
       badgeType: "azure" as const,
       skills: ["Azure Data Services", "Relational & Non-Relational Data", "Data Warehousing", "Analytics Workloads"],
+    },
+    {
+      name: "Knowledge Badge - AI/BI for Data Analysts",
+      issuer: "Databricks Academy",
+      issuedDate: "22 Ene 2026",
+      isoDate: "2026-01-22",
+      kind: "badge" as const,
+      verifyUrl: "https://www.credential.net/7f111d35-78bc-445f-a354-3480619ac0e6",
+      badgeType: "databricks" as const,
+      skills: ["Databricks Genie", "AI/BI Dashboards", "Semantic Models", "Lakehouse Federation"],
+    },
+    {
+      name: "Knowledge Badge - SQL Analytics on Databricks",
+      issuer: "Databricks Academy",
+      issuedDate: "16 Ene 2026",
+      isoDate: "2026-01-16",
+      kind: "badge" as const,
+      verifyUrl: "https://www.credential.net/3a1c41db-9b62-42a5-b25a-b26b6497cb73",
+      badgeType: "databricks" as const,
+      skills: ["Databricks SQL", "Photon Engine", "Query Optimization", "Serverless Compute"],
+    },
+    {
+      name: "Data Ingestion with Lakeflow Connect",
+      issuer: "Databricks Academy",
+      issuedDate: "21 Jun 2025",
+      isoDate: "2025-06-21",
+      kind: "badge" as const,
+      verifyUrl: "/certs/databricks-lakeflow-connect.pdf",
+      badgeType: "databricks" as const,
+      skills: ["Lakeflow Connect", "Auto Loader", "Incremental Ingestion", "Delta Lake"],
     },
   ],
   experience: {
@@ -601,10 +538,10 @@ export const PORTFOLIO_DATA = {
         period: "Ago. 2024 - Actualidad",
         type: "Jornada Completa",
         highlights: [
-          "**Optimización de rendimiento (STAR):** Ante procesos legados de consumo y obsolescencia en **SQL Server** con cuellos de botella sobre **+130 millones de registros**, migré y optimicé los pipelines a **Azure Databricks (PySpark / Delta Lake)** aplicando **Broadcast Hash Joins** y **Early Pruning**, reduciendo el tiempo de ejecución de **>15 min a 2 min (>86%)** y el **Disk Spill de 5.9 GB a 0**.",
-          "**Migración integral de procesos críticos (STAR):** Para modernizar el Data Warehouse legado hacia **Databricks Lakehouse**, descompuse múltiples **Stored Procedures**, scripts **ETL (SSIS / Pentaho)** y **tablas de mapping** dentro de un roadmap de **13 procesos críticos**, ejecutando el ciclo completo de diseño, desarrollo, pruebas y certificación.",
-          "**Conciliación financiera (STAR):** Para asegurar confianza operativa durante la transición al Lakehouse, diseñé validaciones de reglas de negocio y auditoría contra el sistema legado, alcanzando una **cuadratura contable del 99.9%**.",
-          "**Integración empresarial SAP (STAR):** Frente a fuentes fragmentadas en Finanzas, Supply y Producción, desarrollé procesos ETL con **SQL Server**, **T-SQL** y **SSIS** integrando datos críticos de **SAP** (**costos, inventarios, consumos y órdenes operativas**), habilitando reportes consolidados y trazables.",
+          "**Optimización de rendimiento:** Reduje en más de un 86% el tiempo de ejecución de un pipeline de alto volumen al migrarlo de SQL Server a **Azure Databricks** (**PySpark** y Delta Lake), aplicando Broadcast Hash Joins y Early Pruning.",
+          "**Migración a Lakehouse (en curso):** Participo en un roadmap de 13 procesos de un Data Warehouse legado (stored procedures, SSIS y Pentaho): inventario de dependencias, rediseño en PySpark y Spark SQL, y pruebas en desarrollo. La validación con analistas y el paso a producción siguen en curso.",
+          "**Conciliación frente al legado:** Diseñé validaciones de reglas de negocio y conteos de auditoría contra las salidas del sistema legado; en las pruebas de desarrollo la conciliación alcanzó 99.9%.",
+          "**Integración de datos de ERP:** Desarrollé flujos ETL con **SQL**, T-SQL y SSIS para integrar datos de SAP de Finanzas, Supply y Producción en reportes consolidados y trazables.",
         ],
         technologies: ["Azure Databricks", "PySpark", "Delta Lake", "Spark SQL", "SQL Server", "T-SQL", "SSIS", "SAP", "Power BI"],
       },
@@ -615,9 +552,9 @@ export const PORTFOLIO_DATA = {
         period: "Sept. 2015 - Ene. 2022",
         type: "Jornada Completa",
         highlights: [
-          "**Calidad de datos de telemetría (STAR):** Ante inconsistencias y duplicados en lecturas de medidores eléctricos sobre **+1 millón de registros**, estructuré flujos de depuración y validación de integridad, garantizando datos confiables para facturación y control operativo.",
-          "**Automatización de reportes (STAR):** Debido a procesos manuales que tardaban **2 horas** por actualización, automaticé la extracción y transformación con **Python** y **Power Query**, reduciendo el tiempo de actualización en un **91.7%** (de **2 horas a 10 minutos**).",
-          "**Analítica operativa y telefacturación (STAR):** Para dar visibilidad oportuna a los equipos de operación, desarrollé tableros e indicadores en **Power BI** y **Excel**, colaborando con TI en iniciativas clave de integración y **telefacturación**.",
+          "**Calidad de datos de telemetría:** Depuré y validé lecturas de medidores eléctricos (más de 1 millón de registros) para garantizar datos confiables en facturación y control operativo.",
+          "**Automatización de reportes:** Automaticé la extracción y transformación con Python y Power Query, reduciendo el tiempo de actualización en un 91.7% (de 2 horas a 10 minutos).",
+          "**Analítica operativa:** Desarrollé tableros e indicadores en Power BI y Excel, y colaboré con TI en iniciativas de integración y telefacturación.",
         ],
         technologies: ["Python", "Power BI", "Power Query", "SQL Server", "Excel", "Telemetría IoT"],
       },
@@ -630,10 +567,10 @@ export const PORTFOLIO_DATA = {
         period: "Aug. 2024 - Present",
         type: "Full-Time",
         highlights: [
-          "**Performance Optimization (STAR):** Facing bottlenecked legacy **SQL Server** consumption and obsolescence workloads over **+130M records**, migrated and tuned pipelines in **Azure Databricks (PySpark / Delta Lake)** using **Broadcast Hash Joins** and **Early Pruning**, slashing execution time from **>15 min to 2 min (>86%)** and eliminating **Disk Spill from 5.9 GB to 0**.",
-          "**End-to-End Legacy Migration (STAR):** To modernize the legacy Data Warehouse into **Databricks Lakehouse**, deconstructed complex **Stored Procedures**, **SSIS / Pentaho** ETL jobs, and **mapping tables** across a **13-process migration roadmap**, owning design, build, testing, and certification.",
-          "**Financial Data Reconciliation (STAR):** To guarantee business trust during the Lakehouse migration, engineered business-rule validation and reconciliation checks against legacy outputs, achieving **99.9% accounting accuracy**.",
-          "**Enterprise SAP Integration (STAR):** Addressing fragmented Finance, Supply, and Production sources, built **SQL Server**, **T-SQL**, and **SSIS** ETL pipelines integrating core **SAP** data (**costs, inventory, consumption, and operational orders**) into unified analytical reporting.",
+          "**Performance optimization:** Cut the runtime of a high-volume pipeline by more than 86% by migrating it from SQL Server to **Azure Databricks** (**PySpark** and Delta Lake), using Broadcast Hash Joins and Early Pruning.",
+          "**Lakehouse migration (ongoing):** Working through a 13-process roadmap for a legacy Data Warehouse (stored procedures, SSIS and Pentaho): dependency inventory, redesign in PySpark and Spark SQL, and development testing. Validation with analysts and the move to production are still in progress.",
+          "**Reconciliation against the legacy system:** Designed business-rule validations and audit counts against legacy outputs; in development testing the reconciliation reached 99.9%.",
+          "**ERP data integration:** Built ETL flows with **SQL**, T-SQL and SSIS to bring SAP data from Finance, Supply and Production into consolidated, traceable reporting.",
         ],
         technologies: ["Azure Databricks", "PySpark", "Delta Lake", "Spark SQL", "SQL Server", "T-SQL", "SSIS", "SAP", "Power BI"],
       },
@@ -644,9 +581,9 @@ export const PORTFOLIO_DATA = {
         period: "Sept. 2015 - Jan. 2022",
         type: "Full-Time",
         highlights: [
-          "**Telemetry Data Quality (STAR):** Confronted with duplicates and anomalies across **+1M smart-meter telemetry records**, implemented systematic cleansing and validation workflows, ensuring reliable data for billing and operations.",
-          "**Reporting Automation (STAR):** To eliminate manual updates taking **2 hours per cycle**, automated data extraction and transformation with **Python** and **Power Query**, cutting refresh time by **91.7%** (from **2 hours down to 10 minutes**).",
-          "**Operational Analytics & Telebilling (STAR):** To support real-time operational decisions, built **Power BI** and **Excel** KPI dashboards while partnering with IT on system integration and **automated telebilling** initiatives.",
+          "**Telemetry data quality:** Cleansed and validated smart-meter readings (1M+ records) to provide reliable data for billing and operational control.",
+          "**Reporting automation:** Automated extraction and transformation with Python and Power Query, cutting refresh time by 91.7% (from 2 hours to 10 minutes).",
+          "**Operational analytics:** Built Power BI and Excel dashboards and partnered with IT on integration and telebilling initiatives.",
         ],
         technologies: ["Python", "Power BI", "Power Query", "SQL Server", "Excel", "IoT Telemetry"],
       },

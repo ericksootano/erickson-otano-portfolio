@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="464" viewBox="0 0 1320 464" role="img" aria-label="Diagrama de GlobalBeerAnalytics: fuentes públicas hacia Bronze, Silver y Gold con Python y Polars, y visualizaciones interactivas en Plotly" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="1320" height="464" fill="#0b1220"/>
+<text x="660.0" y="46" text-anchor="middle" font-size="24" font-weight="700" fill="#f8fafc">GlobalBeerAnalytics: ETL y visualización de consumo de alcohol y patrones socioeconómicos</text>
+<rect x="8.0" y="86" width="190" height="300" rx="18" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+<text x="103.0" y="120" text-anchor="middle" font-size="19" font-weight="700" fill="#f8fafc">Fuentes públicas</text>
+<text x="103.0" y="155" text-anchor="middle" font-size="14" fill="#cbd5e1">API del Banco Mundial</text>
+<text x="103.0" y="183" text-anchor="middle" font-size="14" fill="#cbd5e1">REST Countries API</text>
+<text x="103.0" y="211" text-anchor="middle" font-size="14" fill="#cbd5e1">Our World in Data</text>
+<rect x="234.0" y="86" width="260" height="300" rx="18" fill="#3b2412" stroke="#f59e0b" stroke-width="2"/>
+<text x="364.0" y="120" text-anchor="middle" font-size="19" font-weight="700" fill="#f8fafc">Bronze</text>
+<text x="364.0" y="144" text-anchor="middle" font-size="14" fill="#f59e0b">Python</text>
+<text x="364.0" y="179" text-anchor="middle" font-size="14" fill="#cbd5e1">Raw data sin cambios.</text>
+<text x="364.0" y="207" text-anchor="middle" font-size="14" fill="#cbd5e1">3 archivos raw (CSV/JSON).</text>
+<line x1="198.0" y1="236.0" x2="226.0" y2="236.0" stroke="#94a3b8" stroke-width="2.5"/><polygon points="234.0,236.0 223.0,230.0 223.0,242.0" fill="#94a3b8"/>
+<rect x="530.0" y="86" width="260" height="300" rx="18" fill="#1c2533" stroke="#94a3b8" stroke-width="2"/>
+<text x="660.0" y="120" text-anchor="middle" font-size="19" font-weight="700" fill="#f8fafc">Silver</text>
+<text x="660.0" y="144" text-anchor="middle" font-size="14" fill="#94a3b8">Python · Polars</text>
+<text x="660.0" y="179" text-anchor="middle" font-size="14" fill="#cbd5e1">Tipos de datos normalizados.</text>
+<text x="660.0" y="207" text-anchor="middle" font-size="14" fill="#cbd5e1">Fechas y formatos validados.</text>
+<text x="660.0" y="235" text-anchor="middle" font-size="14" fill="#cbd5e1">Consistencia entre columnas</text>
+<text x="660.0" y="256" text-anchor="middle" font-size="14" fill="#cbd5e1">(PIB vs consumo).</text>
+<text x="660.0" y="284" text-anchor="middle" font-size="14" fill="#cbd5e1">Conversión de métricas,</text>
+<text x="660.0" y="305" text-anchor="middle" font-size="14" fill="#cbd5e1">calidad de datos y joins entre</text>
+<text x="660.0" y="326" text-anchor="middle" font-size="14" fill="#cbd5e1">tablas.</text>
+<text x="660.0" y="354" text-anchor="middle" font-size="14" fill="#cbd5e1">Salida en Parquet.</text>
+<line x1="494.0" y1="236.0" x2="522.0" y2="236.0" stroke="#94a3b8" stroke-width="2.5"/><polygon points="530.0,236.0 519.0,230.0 519.0,242.0" fill="#94a3b8"/>
+<rect x="826.0" y="86" width="260" height="300" rx="18" fill="#3a3010" stroke="#facc15" stroke-width="2"/>
+<text x="956.0" y="120" text-anchor="middle" font-size="19" font-weight="700" fill="#f8fafc">Gold</text>
+<text x="956.0" y="144" text-anchor="middle" font-size="14" fill="#facc15">Python · Polars</text>
+<text x="956.0" y="179" text-anchor="middle" font-size="14" fill="#cbd5e1">Ranking por grupo de ingreso.</text>
+<text x="956.0" y="207" text-anchor="middle" font-size="14" fill="#cbd5e1">Evolución temporal</text>
+<text x="956.0" y="228" text-anchor="middle" font-size="14" fill="#cbd5e1">(1960–2020).</text>
+<text x="956.0" y="256" text-anchor="middle" font-size="14" fill="#cbd5e1">Diferencia entre altos y bajos</text>
+<text x="956.0" y="277" text-anchor="middle" font-size="14" fill="#cbd5e1">ingresos (%).</text>
+<text x="956.0" y="305" text-anchor="middle" font-size="14" fill="#cbd5e1">Salida en Parquet.</text>
+<line x1="790.0" y1="236.0" x2="818.0" y2="236.0" stroke="#94a3b8" stroke-width="2.5"/><polygon points="826.0,236.0 815.0,230.0 815.0,242.0" fill="#94a3b8"/>
+<rect x="1122.0" y="86" width="190" height="300" rx="18" fill="#1f1537" stroke="#a78bfa" stroke-width="2"/>
+<text x="1217.0" y="120" text-anchor="middle" font-size="19" font-weight="700" fill="#f8fafc">Plotly</text>
+<text x="1217.0" y="155" text-anchor="middle" font-size="14" fill="#cbd5e1">3 visualizaciones</text>
+<text x="1217.0" y="176" text-anchor="middle" font-size="14" fill="#cbd5e1">interactivas (Plotly</text>
+<text x="1217.0" y="197" text-anchor="middle" font-size="14" fill="#cbd5e1">Express)</text>
+<line x1="1086.0" y1="236.0" x2="1114.0" y2="236.0" stroke="#94a3b8" stroke-width="2.5"/><polygon points="1122.0,236.0 1111.0,230.0 1111.0,242.0" fill="#94a3b8"/>
+<text x="660.0" y="430" text-anchor="middle" font-size="16" font-weight="600" fill="#94a3b8">Datos abiertos · sin relación con datos del empleador</text>
+</svg>

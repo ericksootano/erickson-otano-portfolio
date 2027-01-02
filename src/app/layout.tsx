@@ -13,27 +13,52 @@ const geistMono = localFont({
   weight: "100 900",
 });
 
+const siteUrl = "https://ericksonotano.vercel.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "Erickson Otaño | Data Engineer — Azure Databricks & Lakehouse",
   description:
-    "Portafolio oficial de Erickson Otaño, Data Engineer en AB InBev. Especializado en Azure Databricks, Delta Lake, Unity Catalog, Spark SQL, SAP y arquitecturas Lakehouse a escala.",
+    "Data Engineer building reliable data pipelines and lakehouse solutions with Azure Databricks, PySpark and SQL. Bilingual ES/EN portfolio with verified credentials and public GitHub case studies.",
   keywords: [
     "Data Engineer",
     "Azure Databricks",
     "Lakehouse",
     "Delta Lake",
-    "Unity Catalog",
     "PySpark",
-    "AB InBev",
-    "SQL Server",
-    "Power BI",
-    "Portafolio",
+    "SQL",
+    "Apache Airflow",
+    "Remote Data Engineer",
+    "Portfolio",
+    "Erickson Otaño",
   ],
-  authors: [{ name: "Erickson Otaño" }],
+  authors: [{ name: "Erickson Otaño", url: siteUrl }],
+  alternates: {
+    canonical: "/",
+    languages: {
+      en: "/?lang=en",
+      es: "/?lang=es",
+    },
+  },
   openGraph: {
-    title: "Erickson Otaño | Data Engineer Portfolio",
-    description: "Data Engineering, Lakehouse Modernization & Enterprise Analytics.",
     type: "website",
+    url: siteUrl,
+    siteName: "Erickson Otaño — Data Engineer Portfolio",
+    title: "Erickson Otaño | Data Engineer — Azure Databricks & Lakehouse",
+    description:
+      "Reliable data pipelines and lakehouse solutions with Azure Databricks, PySpark and SQL. Public case studies and verified credentials.",
+    locale: "en_US",
+    alternateLocale: ["es_DO", "es_ES"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Erickson Otaño | Data Engineer — Azure Databricks & Lakehouse",
+    description:
+      "Azure Databricks, PySpark and SQL. Public case studies and verified credentials.",
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 
